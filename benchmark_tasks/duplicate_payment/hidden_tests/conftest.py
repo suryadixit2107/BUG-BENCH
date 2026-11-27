@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 
-BODY = {"customer_id": "cust_42", "amount_cents": 1999, "currency": "EUR", "description": "Invoice 42"}
+BODY = {"customer_id": "cust_42", "amount_paise": 49900, "currency": "INR", "description": "Invoice 42"}
 
 
 @pytest.fixture

@@ -4,12 +4,15 @@
 
 ## Problem
 
-Our mobile and web clients retry `POST /payments` when a request times out or
-the network drops, and some clients double-submit when a user taps "Pay" twice.
-Every request carries an `Idempotency-Key` header that is unique per checkout.
+Our Android app and mobile web checkout retry `POST /payments` when a request
+times out or the network drops (very common on patchy 4G), and some users
+double-submit when they tap "Pay ₹" twice. Every request carries an
+`Idempotency-Key` header that is unique per checkout. Amounts are in paise
+(₹1 = 100 paise) and almost all payments are in INR.
 
-Finance has found customers with two or more gateway charges for a single
-checkout. Support tickets show three patterns:
+The reconciliation team has found customers with two or more gateway charges for
+a single order, and refunds are taking 5–7 working days to reach them. Support
+tickets show three patterns:
 
 1. A request is retried while the first attempt is still being processed
    (or the user double-taps): the customer is charged twice.

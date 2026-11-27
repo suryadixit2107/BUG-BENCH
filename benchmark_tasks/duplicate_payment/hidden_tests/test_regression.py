@@ -12,7 +12,7 @@ def test_health(client):
 def test_list_filters_by_customer(pay, body, payments):
     pay("reg-1")
     pay("reg-2", dict(body, customer_id="cust_b"))
-    pay("reg-3", dict(body, customer_id="cust_b", amount_cents=10))
+    pay("reg-3", dict(body, customer_id="cust_b", amount_paise=10))
     assert [p["customer_id"] for p in payments("cust_b")] == ["cust_b", "cust_b"]
     assert len(payments()) == 3
 
@@ -38,4 +38,4 @@ def test_description_is_optional(pay, body):
 
 
 def test_amount_upper_bound_still_enforced(pay, body):
-    assert pay("reg-big", dict(body, amount_cents=100_000_001)).status_code == 422
+    assert pay("reg-big", dict(body, amount_paise=100_000_001)).status_code == 422

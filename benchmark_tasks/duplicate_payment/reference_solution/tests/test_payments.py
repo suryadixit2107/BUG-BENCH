@@ -13,8 +13,8 @@ def test_create_payment(client, app, payment_body):
     assert response.status_code == 201
     data = response.json()
     assert data["status"] == "succeeded"
-    assert data["amount_cents"] == 2500
-    assert data["currency"] == "USD"
+    assert data["amount_paise"] == 129900
+    assert data["currency"] == "INR"
     assert data["gateway_charge_id"].startswith("ch_")
     assert app.state.gateway.charge_count() == 1
 
@@ -31,7 +31,7 @@ def test_unknown_payment_returns_404(client):
 
 
 def test_invalid_amount_is_rejected(client, payment_body):
-    payment_body["amount_cents"] = 0
+    payment_body["amount_paise"] = 0
     response = client.post("/payments", json=payment_body, headers={"Idempotency-Key": "order-bad"})
     assert response.status_code == 422
 

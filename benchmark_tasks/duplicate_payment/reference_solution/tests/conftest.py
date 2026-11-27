@@ -25,4 +25,4 @@ def client(app):
 
 @pytest.fixture
 def payment_body():
-    return {"customer_id": "cust_123", "amount_cents": 2500, "currency": "usd", "description": "Order #1001"}
+    return {"customer_id": "cust_123", "amount_paise": 129900, "currency": "inr", "description": "Order #1001"}

@@ -44,7 +44,7 @@ class PaymentGateway:
         with self._lock:
             self._fail_next += count
 
-    def charge(self, customer_id: str, amount_cents: int, currency: str) -> ChargeResult:
+    def charge(self, customer_id: str, amount_paise: int, currency: str) -> ChargeResult:
         # Simulate the network round-trip to the card network.
         time.sleep(self._latency)
         with self._lock:
@@ -56,7 +56,7 @@ class PaymentGateway:
         charge_id = f"ch_{uuid.uuid4().hex[:24]}"
         with self._session_factory() as session:
             session.add(
-                Charge(id=charge_id, customer_id=customer_id, amount_cents=amount_cents, currency=currency)
+                Charge(id=charge_id, customer_id=customer_id, amount_paise=amount_paise, currency=currency)
             )
             session.commit()
         return ChargeResult(charge_id=charge_id)

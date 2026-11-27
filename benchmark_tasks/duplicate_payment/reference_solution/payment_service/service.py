@@ -102,7 +102,7 @@ def create_payment(
     payment = Payment(
         idempotency_key=key,
         customer_id=data.customer_id,
-        amount_cents=data.amount_cents,
+        amount_paise=data.amount_paise,
         currency=data.currency,
         description=data.description,
         status="pending",
@@ -114,7 +114,7 @@ def create_payment(
 
     # 3. Charge, then finalise payment and claim in a single transaction.
     try:
-        result = gateway.charge(data.customer_id, data.amount_cents, data.currency)
+        result = gateway.charge(data.customer_id, data.amount_paise, data.currency)
     except CardDeclinedError:
         payment.status = "declined"
         session.get(IdempotencyRecord, key).state = "completed"

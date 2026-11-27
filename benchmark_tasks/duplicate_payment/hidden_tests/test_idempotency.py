@@ -26,7 +26,7 @@ def test_missing_key_rejected_without_charge(pay, charges, payments):
 
 def test_key_reuse_with_different_amount_is_conflict(pay, body, charges):
     assert pay("idem-3").status_code == 201
-    body["amount_cents"] += 1
+    body["amount_paise"] += 1
     assert pay("idem-3", body).status_code == 422
     assert charges() == 1
 

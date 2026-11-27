@@ -16,7 +16,6 @@ import streamlit as st
 API_URL = os.environ.get("BUGBENCH_API_URL", "http://127.0.0.1:8000").rstrip("/")
 TIMEOUT = 15
 PAGES = ["Overview", "Task Explorer", "Evaluation Runner", "Evaluation Results", "Failure Analysis", "Comparison", "History"]
-STATUS_ICON = {"completed": "✅", "incomplete": "🟡", "timeout": "⏱️", "error": "❌", "invalid": "🚫", "queued": "⏳", "running": "🔄"}
 
 
 class ApiError(Exception):
@@ -53,8 +52,8 @@ def fmt_score(value) -> str:
 
 
 def eval_label(e: dict) -> str:
-    return (f"{STATUS_ICON.get(e['status'], '')} {e['submission']['label']} · {fmt_score(e['total_score'])}/100 · "
-            f"{e['status']} · {(e['created_at'] or '')[:19]} · {e['id'][:8]}")
+    return (f"{e['submission']['label']} · {fmt_score(e['total_score'])}/100 · "
+            f"{e['status']} · {e.get('created_at_local') or ''} · {e['id'][:8]}")
 
 
 def load_evaluations(limit: int = 200, **params) -> list[dict]:
@@ -97,9 +96,9 @@ def page_overview() -> None:
             if info is None:
                 st.warning(f"`{task_id}`: not validated yet — run `python -m scripts.validate_benchmark`")
             elif info["passed"]:
-                st.success(f"`{task_id}`: VALID ({info['sandbox_mode']}, {info['created_at'][:19]})")
+                st.success(f"`{task_id}`: VALID ({info['sandbox_mode']}, {info['created_at'][:16]} UTC)")
             else:
-                st.error(f"`{task_id}`: INVALID ({info['created_at'][:19]}) — see Task Explorer")
+                st.error(f"`{task_id}`: INVALID ({info['created_at'][:16]} UTC) — see Task Explorer")
     with right:
         st.subheader("Execution environment")
         docker = health["docker"]
@@ -155,7 +154,7 @@ def page_tasks() -> None:
             st.error(str(exc))
     if validation:
         (st.success if validation["passed"] else st.error)(
-            f"{'VALID' if validation['passed'] else 'INVALID'} · {validation['created_at'][:19]} · "
+            f"{'VALID' if validation['passed'] else 'INVALID'} · {validation['created_at'][:16]} UTC · "
             f"sandbox {validation['sandbox_mode']} · {validation['runs_per_workspace']} run(s) per workspace"
         )
         st.dataframe(pd.DataFrame(validation["checks"]), hide_index=True, use_container_width=True)
@@ -236,8 +235,7 @@ def monitor(evaluation_id: str, max_seconds: int = 600) -> None:
 
 
 def render_result(ev: dict) -> None:
-    icon = STATUS_ICON.get(ev["status"], "")
-    st.subheader(f"{icon} {ev['submission']['label']}")
+    st.subheader(ev["submission"]["label"])
     cols = st.columns(5)
     cols[0].metric("Score", f"{fmt_score(ev['total_score'])} / {ev['max_score']:g}")
     cols[1].metric("Status", ev["status"])
@@ -360,7 +358,7 @@ def page_compare() -> None:
 def history_frame(items: list[dict]) -> pd.DataFrame:
     return pd.DataFrame([
         {
-            "created": (e["created_at"] or "")[:19],
+            "created (IST)": e.get("created_at_local"),
             "status": e["status"],
             "score": e["total_score"],
             "resolved": e["resolved"],
@@ -393,8 +391,8 @@ def page_history() -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="BugBench", page_icon="🐞", layout="wide")
-    st.sidebar.title("🐞 BugBench")
+    st.set_page_config(page_title="BugBench", layout="wide")
+    st.sidebar.title("BugBench")
     st.sidebar.caption("Test the code. Not the claims.")
     page = st.sidebar.radio("Navigate", PAGES, key="page")
     st.sidebar.caption(f"API: {API_URL}")

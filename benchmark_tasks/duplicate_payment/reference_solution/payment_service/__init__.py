@@ -1,1 +1,1 @@
-"""Acme Pay - a small payment-processing service."""
+"""Merchant Payments Service - a small payment-processing service."""

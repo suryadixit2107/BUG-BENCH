@@ -9,6 +9,7 @@ from pathlib import Path
 from app import __version__
 from app.analytics.analysis import failure_analysis
 from app.models.evaluation import Evaluation
+from app.utils.timefmt import to_local
 
 LIMITATIONS = [
     "Scores reflect only the hidden acceptance tests and static integrity checks listed in this report.",
@@ -38,6 +39,7 @@ def serialize_evaluation(evaluation: Evaluation, *, include_tests: bool = True) 
         "duration_seconds": evaluation.duration_seconds,
         "test_duration_seconds": evaluation.test_duration_seconds,
         "created_at": _iso(evaluation.created_at),
+        "created_at_local": to_local(evaluation.created_at),
         "started_at": _iso(evaluation.started_at),
         "finished_at": _iso(evaluation.finished_at),
         "rerun_of": evaluation.rerun_of,
@@ -112,7 +114,7 @@ def render_markdown(report: dict) -> str:
         f"| Task | {report['task']['name']} (`{report['task']['id']}`) |",
         f"| Evaluation ID | `{ev['id']}` |",
         f"| Submission | {ev['submission']['label']} ({ev['submission']['type']}, sha256 `{ev['submission']['content_sha256'][:16]}…`) |",
-        f"| Created | {ev['created_at']} |",
+        f"| Created | {ev['created_at_local']} ({ev['created_at']}) |",
         f"| Status | **{ev['status']}** |",
         f"| Resolved | {'yes' if ev['resolved'] else 'no'} |",
         f"| Total score | **{ev['total_score'] if ev['total_score'] is not None else 'n/a'} / {ev['max_score']:g}** |",

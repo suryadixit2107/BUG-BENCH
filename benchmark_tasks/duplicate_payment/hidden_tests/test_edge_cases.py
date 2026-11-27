@@ -42,7 +42,7 @@ def test_keys_are_case_sensitive(pay, charges):
 
 def test_rejected_conflict_does_not_poison_original(pay, body):
     original = pay("edge-poison").json()
-    assert pay("edge-poison", dict(body, amount_cents=1)).status_code == 422
+    assert pay("edge-poison", dict(body, amount_paise=1)).status_code == 422
     replay = pay("edge-poison")
     assert replay.status_code == 200
     assert replay.json()["id"] == original["id"]

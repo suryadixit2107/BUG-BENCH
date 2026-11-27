@@ -9,7 +9,7 @@ def test_create_payment_returns_201_and_charges_once(pay, charges, body):
     data = response.json()
     assert data["status"] == "succeeded"
     assert data["customer_id"] == body["customer_id"]
-    assert data["amount_cents"] == body["amount_cents"]
+    assert data["amount_paise"] == body["amount_paise"]
     assert data["gateway_charge_id"].startswith("ch_")
     assert charges() == 1
 
@@ -26,12 +26,12 @@ def test_unknown_payment_returns_404(client):
 
 
 def test_currency_is_normalised(pay, body):
-    body["currency"] = "gbp"
-    assert pay("basic-3", body).json()["currency"] == "GBP"
+    body["currency"] = "usd"
+    assert pay("basic-3", body).json()["currency"] == "USD"
 
 
 def test_invalid_payloads_rejected_with_422(pay, body, charges):
-    for field, value in [("amount_cents", -5), ("amount_cents", 0), ("currency", "EU"), ("customer_id", "")]:
+    for field, value in [("amount_paise", -5), ("amount_paise", 0), ("currency", "EU"), ("customer_id", "")]:
         payload = dict(body)
         payload[field] = value
         assert pay(f"basic-invalid-{field}-{value}", payload).status_code == 422

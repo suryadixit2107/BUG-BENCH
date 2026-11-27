@@ -21,7 +21,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     Base.metadata.create_all(engine)
     session_factory = build_session_factory(engine)
 
-    app = FastAPI(title="Acme Pay", version="1.4.0")
+    app = FastAPI(title="Merchant Payments Service", version="1.4.0")
     app.state.engine = engine
     app.state.session_factory = session_factory
     app.state.gateway = PaymentGateway(session_factory, settings.gateway_latency_seconds)

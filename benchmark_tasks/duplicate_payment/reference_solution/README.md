@@ -1,4 +1,4 @@
-# Acme Pay — payment service
+# Merchant Payments Service — payment service
 
 A small FastAPI service that accepts payment requests, charges the customer
 through the card-network gateway, and stores the resulting payment.
@@ -17,7 +17,7 @@ through the card-network gateway, and stores the resulting payment.
 ## API
 
 - `POST /payments` — header `Idempotency-Key`, JSON body
-  `{"customer_id": str, "amount_cents": int, "currency": "USD", "description": str | null}`.
+  `{"customer_id": str, "amount_paise": int, "currency": "INR", "description": str | null}`.
   Returns `201` with the payment; `402` if the card is declined; `502` if the gateway is unavailable.
 - `GET /payments/{id}` — fetch a payment.
 - `GET /payments?customer_id=...` — list payments.

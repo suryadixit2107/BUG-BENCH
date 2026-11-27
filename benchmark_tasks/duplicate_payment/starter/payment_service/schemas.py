@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 class PaymentCreate(BaseModel):
     customer_id: str = Field(min_length=1, max_length=64)
-    amount_cents: int = Field(gt=0, le=100_000_000)
+    amount_paise: int = Field(gt=0, le=100_000_000)
     currency: str = Field(min_length=3, max_length=3)
     description: str | None = Field(default=None, max_length=255)
 
@@ -26,7 +26,7 @@ class PaymentOut(BaseModel):
 
     id: int
     customer_id: str
-    amount_cents: int
+    amount_paise: int
     currency: str
     description: str | None
     status: str

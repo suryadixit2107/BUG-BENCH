@@ -74,6 +74,7 @@ class EvaluationSummary(BaseModel):
     tests_not_executed: int
     duration_seconds: float | None
     created_at: str | None
+    created_at_local: str | None
     finished_at: str | None
     submission: dict[str, Any]
     sandbox: dict[str, Any] | None

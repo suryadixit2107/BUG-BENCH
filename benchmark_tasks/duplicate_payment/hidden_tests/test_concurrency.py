@@ -48,7 +48,7 @@ def test_concurrent_mixed_keys(pay, charges, payments, concurrently):
 
 
 def test_concurrent_conflicting_bodies_charge_once(pay, body, charges, concurrently):
-    other = dict(body, amount_cents=body["amount_cents"] * 2)
+    other = dict(body, amount_paise=body["amount_paise"] * 2)
     calls = [lambda: pay("race-conflict")] * 5 + [lambda: pay("race-conflict", other)] * 5
     responses = concurrently(calls)
     assert {r.status_code for r in responses} <= ACCEPTED | {422}

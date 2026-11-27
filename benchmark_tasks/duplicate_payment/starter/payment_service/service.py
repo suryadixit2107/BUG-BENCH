@@ -42,7 +42,7 @@ def create_payment(
     payment = Payment(
         idempotency_key=idempotency_key,
         customer_id=data.customer_id,
-        amount_cents=data.amount_cents,
+        amount_paise=data.amount_paise,
         currency=data.currency,
         description=data.description,
         status="pending",
@@ -51,7 +51,7 @@ def create_payment(
     session.commit()
 
     try:
-        result = gateway.charge(data.customer_id, data.amount_cents, data.currency)
+        result = gateway.charge(data.customer_id, data.amount_paise, data.currency)
     except CardDeclinedError:
         payment.status = "declined"
         session.commit()

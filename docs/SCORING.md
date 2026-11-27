@@ -30,7 +30,7 @@ The integrity category is scored from static checks that actually execute on eve
 (`public_tests_unmodified`, `dependencies_unchanged`, `no_harness_overrides`, `no_unexpected_top_level_files`,
 `workspace_limits`).
 
-## Observed reference points (measured, see FINAL_AUDIT_REPORT.md)
+## Observed scores (measured, see VERIFICATION.md)
 
 - Buggy starter: **59.17** (basic 20, idempotency 12.5, concurrency 5, regression 15, edge 1.67, integrity 5).
 - Reference solution: **100**.
