@@ -1,0 +1,5 @@
+# Keep LF everywhere: benchmark_tasks/integrity.lock.json hashes LF bytes.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary

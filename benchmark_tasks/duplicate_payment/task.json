@@ -1,0 +1,36 @@
+{
+  "id": "duplicate_payment",
+  "name": "Duplicate Payment Bug",
+  "version": "1.0.0",
+  "category": "concurrency / idempotency",
+  "difficulty": "medium",
+  "language": "python",
+  "summary": "A FastAPI payment service double-charges customers when requests are retried or sent concurrently. Implement durable idempotency handling without breaking existing behaviour.",
+  "tags": ["fastapi", "sqlalchemy", "idempotency", "concurrency", "transactions"],
+  "prompt_file": "prompt.md",
+  "starter_dir": "starter",
+  "reference_dir": "reference_solution",
+  "hidden_tests_dir": "hidden_tests",
+  "grader_dir": "grader",
+  "public_tests_path": "tests",
+  "required_paths": [
+    "payment_service/__init__.py",
+    "payment_service/main.py",
+    "payment_service/service.py",
+    "payment_service/models.py",
+    "payment_service/gateway.py",
+    "payment_service/config.py"
+  ],
+  "protected_paths": ["tests/conftest.py", "tests/test_payments.py", "requirements.txt"],
+  "allowed_top_level": ["payment_service", "tests", "requirements.txt", "README.md"],
+  "timeout_seconds": 180,
+  "expected_starter_failures": [
+    "test_concurrency.py::test_concurrent_same_key_charges_once",
+    "test_concurrency.py::test_retry_after_concurrent_burst_returns_same_payment",
+    "test_concurrency.py::test_concurrent_mixed_keys",
+    "test_idempotency.py::test_missing_key_rejected_without_charge",
+    "test_idempotency.py::test_key_reuse_with_different_amount_is_conflict",
+    "test_edge_cases.py::test_transient_failure_is_retryable_without_orphans",
+    "test_edge_cases.py::test_decline_is_replayed_without_recharging"
+  ]
+}

@@ -1,0 +1,38 @@
+[project]
+name = "bugbench"
+version = "0.1.0"
+description = "BugBench - Test the code. Not the claims. A reproducible benchmark for AI coding agents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "slow: runs real benchmark test suites (tens of seconds)",
+    "docker: requires a working Docker daemon and the bugbench-runner image",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore::DeprecationWarning:streamlit.*",
+]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["benchmark_tasks", ".venv", "data", "reports", "submissions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = [
+    "S101",  # assert is how pytest works
+    "S603",  # subprocess with untrusted input is the point of a sandbox runner; args are built internally
+    "S607",  # 'docker'/'taskkill' resolved from PATH by design
+    "B008",  # FastAPI Depends()/Query() in defaults
+    "B904",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]

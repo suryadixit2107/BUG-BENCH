@@ -1,0 +1,62 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+
+  test:
+    # Full suite without Docker: trusted baseline/reference runs use labelled local
+    # execution; Docker-marked tests are skipped here and run in the `docker` job.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit, integration, security and system tests
+        run: pytest -m "not docker" -q
+      - name: Validate benchmark (starter fails, reference passes, reproducible)
+        env:
+          BUGBENCH_SANDBOX_MODE: local
+        run: python -m scripts.validate_benchmark --runs 3
+
+  docker:
+    # Exercises the real Docker sandbox. BUGBENCH_REQUIRE_DOCKER=1 turns skips into failures.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build runner image
+        run: docker build -f Dockerfile.runner -t bugbench-runner:latest .
+      - name: Docker sandbox tests
+        env:
+          BUGBENCH_REQUIRE_DOCKER: "1"
+        run: pytest -m docker -q
+      - name: Validate benchmark inside the Docker sandbox
+        env:
+          BUGBENCH_SANDBOX_MODE: docker
+        run: python -m scripts.validate_benchmark --runs 2
+      - name: Evaluate the reference solution as an untrusted directory submission in Docker
+        env:
+          BUGBENCH_SANDBOX_MODE: docker
+        run: |
+          cp -r benchmark_tasks/duplicate_payment/reference_solution submissions/ci_reference
+          python -m scripts.evaluate --task duplicate_payment --type directory --path ci_reference

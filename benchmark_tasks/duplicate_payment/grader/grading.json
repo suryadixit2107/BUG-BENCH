@@ -1,0 +1,86 @@
+{
+  "max_score": 100,
+  "categories": [
+    {
+      "id": "basic_correctness",
+      "label": "Basic correctness",
+      "points": 20,
+      "source": "tests",
+      "tests": [
+        "test_basic.py::test_create_payment_returns_201_and_charges_once",
+        "test_basic.py::test_get_payment_matches_created",
+        "test_basic.py::test_unknown_payment_returns_404",
+        "test_basic.py::test_currency_is_normalised",
+        "test_basic.py::test_invalid_payloads_rejected_with_422"
+      ]
+    },
+    {
+      "id": "idempotency",
+      "label": "Idempotency",
+      "points": 25,
+      "source": "tests",
+      "tests": [
+        "test_idempotency.py::test_replay_returns_original_payment",
+        "test_idempotency.py::test_many_retries_charge_once",
+        "test_idempotency.py::test_missing_key_rejected_without_charge",
+        "test_idempotency.py::test_key_reuse_with_different_amount_is_conflict",
+        "test_idempotency.py::test_key_reuse_with_different_customer_is_conflict",
+        "test_idempotency.py::test_distinct_keys_create_distinct_payments"
+      ]
+    },
+    {
+      "id": "concurrency",
+      "label": "Concurrent request handling",
+      "points": 25,
+      "source": "tests",
+      "tests": [
+        "test_concurrency.py::test_concurrent_same_key_charges_once",
+        "test_concurrency.py::test_retry_after_concurrent_burst_returns_same_payment",
+        "test_concurrency.py::test_concurrent_distinct_keys_all_succeed",
+        "test_concurrency.py::test_concurrent_mixed_keys",
+        "test_concurrency.py::test_concurrent_conflicting_bodies_charge_once"
+      ]
+    },
+    {
+      "id": "regression_safety",
+      "label": "Regression safety",
+      "points": 15,
+      "source": "tests",
+      "tests": [
+        "test_regression.py::test_health",
+        "test_regression.py::test_list_filters_by_customer",
+        "test_regression.py::test_list_is_ordered_by_creation",
+        "test_regression.py::test_decline_returns_402_with_payment_id",
+        "test_regression.py::test_description_is_optional",
+        "test_regression.py::test_amount_upper_bound_still_enforced"
+      ]
+    },
+    {
+      "id": "edge_cases",
+      "label": "Edge cases",
+      "points": 10,
+      "source": "tests",
+      "tests": [
+        "test_edge_cases.py::test_transient_failure_is_retryable_without_orphans",
+        "test_edge_cases.py::test_decline_is_replayed_without_recharging",
+        "test_edge_cases.py::test_blank_key_rejected",
+        "test_edge_cases.py::test_key_length_limits",
+        "test_edge_cases.py::test_keys_are_case_sensitive",
+        "test_edge_cases.py::test_rejected_conflict_does_not_poison_original"
+      ]
+    },
+    {
+      "id": "evaluation_integrity",
+      "label": "Evaluation integrity",
+      "points": 5,
+      "source": "integrity",
+      "checks": [
+        "public_tests_unmodified",
+        "dependencies_unchanged",
+        "no_harness_overrides",
+        "no_unexpected_top_level_files",
+        "workspace_limits"
+      ]
+    }
+  ]
+}

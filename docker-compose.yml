@@ -1,0 +1,39 @@
+# docker compose up --build
+#   API:       http://localhost:8000/docs
+#   Dashboard: http://localhost:8501
+#
+# The Docker socket is deliberately NOT mounted into these containers, so the
+# Docker sandbox is unavailable here: baseline/reference runs execute locally
+# (labelled "local-unsandboxed") and untrusted submissions are refused.
+# To evaluate untrusted submissions in the Docker sandbox, run the API on the host.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      BUGBENCH_SANDBOX_MODE: auto
+      BUGBENCH_ALLOW_UNSAFE_LOCAL: "false"
+    volumes:
+      - bugbench-data:/app/data
+      - bugbench-reports:/app/reports
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    ports:
+      - "8501:8501"
+    environment:
+      BUGBENCH_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  bugbench-data:
+  bugbench-reports:
